@@ -1,0 +1,209 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hello, World! — ХК «Торпедо» Нижний Новгород</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Montserrat', sans-serif;
+            color: #ffffff;
+            background: linear-gradient(180deg, rgba(5, 16, 36, 0.65) 0%, rgba(5, 16, 36, 0.78) 100%), url("image/arena-volga.jpg") center / cover no-repeat fixed;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        #demo {
+            min-height: 44px;
+            margin-bottom: 18px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: #eef6ff;
+            background: transparent;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 18px rgba(45, 140, 255, 0.65);
+            text-align: center;
+            padding: 0 12px;
+        }
+
+            #demo .hello-word {
+                font-weight: 800;
+                letter-spacing: 0.8px;
+                color: #7cc4ff;
+            }
+
+        .stage {
+            position: relative;
+            width: 340px;
+            height: 340px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #hello_image {
+            position: relative;
+            width: 285px;
+            height: 285px;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+            background: #0b25aa;
+            border: 4px solid rgba(255, 255, 255, 0.88);
+            box-shadow: 0 0 28px rgba(38, 132, 255, 0.75), 0 10px 25px rgba(0, 0, 0, 0.65);
+        }
+
+        .rotate {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 16px;
+            display: block;
+            animation: rotation 18s infinite linear;
+        }
+
+        @keyframes rotation {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .centered {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        #hello_title {
+            pointer-events: auto;
+            display: inline-block;
+            font-size: 30px;
+            font-weight: 800;
+            color: #ffffff;
+            cursor: pointer;
+            user-select: none;
+            padding: 6px 16px;
+            border-radius: 10px;
+            background: rgba(5, 16, 36, 0.75);
+            border: 1px solid rgba(170, 212, 255, 0.45);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(30, 130, 255, 0.9);
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+            #hello_title:hover {
+                background: rgba(20, 86, 184, 0.9);
+                transform: scale(1.04);
+            }
+
+            #hello_title:active {
+                transform: scale(0.97);
+            }
+    </style>
+</head>
+<body>
+    <div id="demo">Жми на <span class="hello-word">Hello, World!</span> для гудка или на эмблему для кричалки</div>
+
+    <div class="stage">
+        <div id="hello_image">
+            <img id="main_pic"
+                 src="image/torpedo-logo.jpg"
+                 alt="ХК Торпедо Нижний Новгород"
+                 class="rotate" />
+        </div>
+
+        <div class="centered">
+            <h1 id="hello_title">Hello, World!</h1>
+        </div>
+    </div>
+
+    <script>
+            const chants = [
+              'Вперёд, Торпедо! <span class="hello-word">Hello</span>, Нижний Новгород!',
+              'Сине-белый Нижний — <span class="hello-word">Hello</span>, сила на льду!',
+              'Олень на льду — <span class="hello-word">Hello</span>, шайба в воротах!',
+              '<span class="hello-word">Hello, World!</span> Торпедо всегда в игре!'
+            ];
+            let chantIndex = 0;
+            let audioCtx = null;
+
+            async function playArenaHorn() {
+              const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+              if (!AudioContextClass) {
+                document.getElementById("demo").innerHTML = '<span class="hello-word">Hello</span>, Торпедо Нижний Новгород!';
+                return;
+              }
+
+              if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+              }
+              if (audioCtx.state === "suspended") {
+                await audioCtx.resume();
+              }
+
+              const now = audioCtx.currentTime;
+              const masterGain = audioCtx.createGain();
+              masterGain.gain.setValueAtTime(0.24, now);
+              masterGain.connect(audioCtx.destination);
+
+              const bursts = [
+                { start: 0.0, duration: 0.32 },
+                { start: 0.40, duration: 0.55 }
+              ];
+              const freqs = [130.81, 164.81, 196.0];
+
+              bursts.forEach((burst) => {
+                freqs.forEach((freq) => {
+                  const osc = audioCtx.createOscillator();
+                  const env = audioCtx.createGain();
+
+                  osc.type = "sawtooth";
+                  osc.frequency.setValueAtTime(freq, now + burst.start);
+
+                  env.gain.setValueAtTime(0.001, now + burst.start);
+                  env.gain.linearRampToValueAtTime(0.35, now + burst.start + 0.03);
+                  env.gain.setValueAtTime(0.35, now + burst.start + burst.duration - 0.05);
+                  env.gain.exponentialRampToValueAtTime(0.001, now + burst.start + burst.duration);
+
+                  osc.connect(env);
+                  env.connect(masterGain);
+
+                  osc.start(now + burst.start);
+                  osc.stop(now + burst.start + burst.duration + 0.02);
+                });
+              });
+
+              document.getElementById("demo").innerHTML = '<span class="hello-word">Hello</span>, Торпедо Нижний Новгород!';
+            }
+
+            function nextChant() {
+              document.getElementById("demo").innerHTML = chants[chantIndex];
+              chantIndex = (chantIndex + 1) % chants.length;
+            }
+
+            document.getElementById("hello_title").addEventListener("click", playArenaHorn);
+            document.getElementById("hello_image").addEventListener("click", nextChant);
+    </script>
+</body>
+</html>
